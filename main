@@ -1,0 +1,365 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.app{padding:1.5rem 0;max-width:680px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.header h1{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.header-actions{display:flex;gap:8px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:.85rem 1rem}
+.stat-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.stat-value{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.stat-value.danger{color:var(--color-text-danger)}
+.stat-value.warning{color:var(--color-text-warning)}
+.stat-value.info{color:var(--color-text-info)}
+.section{margin-bottom:1.5rem}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem}
+.section-title{font-size:14px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.04em}
+.task-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:.85rem 1rem;margin-bottom:8px;display:flex;align-items:flex-start;gap:10px;transition:border-color .15s}
+.task-card:hover{border-color:var(--color-border-secondary)}
+.task-card.stale{border-left:2px solid #EF9F27}
+.task-card.overdue{border-left:2px solid #E24B4A}
+.task-card.completed{opacity:.45}
+.task-check{width:18px;height:18px;border:0.5px solid var(--color-border-secondary);border-radius:50%;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:1px;transition:background .15s}
+.task-check.done{background:var(--color-background-success);border-color:var(--color-border-success)}
+.task-check svg{display:none}
+.task-check.done svg{display:block}
+.task-body{flex:1;min-width:0}
+.task-title{font-size:14px;color:var(--color-text-primary);line-height:1.4;margin-bottom:4px}
+.task-title.done{text-decoration:line-through}
+.task-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.badge{font-size:11px;padding:2px 8px;border-radius:var(--border-radius-md);font-weight:500}
+.badge-p1{background:var(--color-background-danger);color:var(--color-text-danger)}
+.badge-p2{background:var(--color-background-warning);color:var(--color-text-warning)}
+.badge-p3{background:var(--color-background-info);color:var(--color-text-info)}
+.badge-stale{background:#FAEEDA;color:#854F0B}
+.badge-overdue{background:var(--color-background-danger);color:var(--color-text-danger)}
+.due-text{font-size:12px;color:var(--color-text-secondary)}
+.due-text.overdue{color:var(--color-text-danger)}
+.task-actions{display:flex;gap:4px;opacity:0;transition:opacity .15s;flex-shrink:0}
+.task-card:hover .task-actions{opacity:1}
+.icon-btn{background:none;border:none;cursor:pointer;padding:4px;color:var(--color-text-secondary);font-size:14px;border-radius:4px}
+.icon-btn:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.add-form{background:var(--color-background-primary);border:0.5px solid var(--color-border-primary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:1rem}
+.form-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:end;margin-bottom:8px}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.field-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:.75rem}
+.ai-panel{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:1.5rem;border:0.5px solid var(--color-border-tertiary)}
+.ai-header{display:flex;align-items:center;gap:8px;margin-bottom:.75rem}
+.ai-dot{width:8px;height:8px;border-radius:50%;background:#1D9E75}
+.ai-title{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.ai-content{font-size:13px;color:var(--color-text-secondary);line-height:1.6}
+.ai-loading{display:flex;align-items:center;gap:8px;color:var(--color-text-secondary);font-size:13px}
+.dots span{animation:dot 1.4s infinite both;display:inline-block;width:4px;height:4px;border-radius:50%;background:currentColor;margin:0 1px}
+.dots span:nth-child(2){animation-delay:.2s}
+.dots span:nth-child(3){animation-delay:.4s}
+@keyframes dot{0%,80%,100%{opacity:.2;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+.empty{text-align:center;padding:2rem;color:var(--color-text-secondary);font-size:13px}
+.filter-bar{display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap}
+.filter-btn{font-size:12px;padding:4px 12px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:none;cursor:pointer;color:var(--color-text-secondary)}
+.filter-btn.active{background:var(--color-background-info);color:var(--color-text-info);border-color:transparent}
+.digest-btn{font-size:13px;padding:6px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:none;cursor:pointer;color:var(--color-text-primary);display:flex;align-items:center;gap:6px}
+.digest-btn:hover{background:var(--color-background-secondary)}
+.digest-status{font-size:12px;color:var(--color-text-success);margin-top:6px;display:none}
+.section-empty{font-size:13px;color:var(--color-text-secondary);padding:.5rem 0}
+</style>
+
+<h2 class="sr-only">AI-powered to-do manager with daily digest and Microsoft 365 integration</h2>
+
+<div class="app">
+  <div class="header">
+    <h1>Task Manager</h1>
+    <div class="header-actions">
+      <button class="digest-btn" onclick="sendDigest()">&#9993; Send daily digest</button>
+      <button onclick="toggleForm()" style="padding:6px 14px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:none;cursor:pointer;font-size:13px;color:var(--color-text-primary)">+ Add task</button>
+    </div>
+  </div>
+
+  <div id="add-form" class="add-form" style="display:none">
+    <div class="form-row">
+      <div>
+        <div class="field-label">Task</div>
+        <input id="new-title" type="text" placeholder="What needs to get done?" style="width:100%" />
+      </div>
+    </div>
+    <div class="form-row-2">
+      <div>
+        <div class="field-label">Due date (optional)</div>
+        <input id="new-due" type="date" style="width:100%" />
+      </div>
+      <div>
+        <div class="field-label">Priority</div>
+        <select id="new-priority" style="width:100%">
+          <option value="none">None</option>
+          <option value="p1">P1 - Critical</option>
+          <option value="p2">P2 - High</option>
+          <option value="p3">P3 - Medium</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:8px">
+      <div class="field-label">Notes (optional)</div>
+      <input id="new-notes" type="text" placeholder="Any context..." style="width:100%" />
+    </div>
+    <div class="form-actions">
+      <button onclick="toggleForm()" style="padding:6px 14px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:none;cursor:pointer;font-size:13px;color:var(--color-text-secondary)">Cancel</button>
+      <button onclick="addTask()" style="padding:6px 14px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:none;cursor:pointer;font-size:13px;color:var(--color-text-primary)">Save task</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-label">Total active</div><div class="stat-value" id="stat-total">0</div></div>
+    <div class="stat"><div class="stat-label">Due today</div><div class="stat-value danger" id="stat-today">0</div></div>
+    <div class="stat"><div class="stat-label">Overdue</div><div class="stat-value warning" id="stat-overdue">0</div></div>
+    <div class="stat"><div class="stat-label">Stale (10d+)</div><div class="stat-value info" id="stat-stale">0</div></div>
+  </div>
+
+  <div class="ai-panel">
+    <div class="ai-header">
+      <div class="ai-dot"></div>
+      <span class="ai-title">AI recommendations</span>
+      <button onclick="runAI()" style="margin-left:auto;font-size:12px;padding:3px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:none;cursor:pointer;color:var(--color-text-secondary)">Refresh &#8635;</button>
+    </div>
+    <div id="ai-content" class="ai-content">Add tasks and click Refresh to get AI-driven suggestions and prioritization.</div>
+  </div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+    <button class="filter-btn" onclick="setFilter('today',this)">Due today</button>
+    <button class="filter-btn" onclick="setFilter('overdue',this)">Overdue</button>
+    <button class="filter-btn" onclick="setFilter('p1',this)">P1</button>
+    <button class="filter-btn" onclick="setFilter('p2',this)">P2</button>
+    <button class="filter-btn" onclick="setFilter('stale',this)">Stale</button>
+    <button class="filter-btn" onclick="setFilter('done',this)">Completed</button>
+  </div>
+
+  <div id="task-list"></div>
+  <div id="digest-status" class="digest-status">&#10003; Digest sent to your Outlook inbox</div>
+</div>
+
+<script>
+const STORAGE_KEY = 'nathan_todos_v1';
+let tasks = [];
+let activeFilter = 'all';
+
+async function loadTasks() {
+  try {
+    const r = await window.storage.get(STORAGE_KEY);
+    if (r && r.value) tasks = JSON.parse(r.value);
+  } catch(e) { tasks = []; }
+  render();
+}
+
+async function saveTasks() {
+  try { await window.storage.set(STORAGE_KEY, JSON.stringify(tasks)); } catch(e) {}
+}
+
+function today() { return new Date().toISOString().split('T')[0]; }
+
+function daysSince(dateStr) {
+  const d = new Date(dateStr);
+  const now = new Date();
+  return Math.floor((now - d) / 86400000);
+}
+
+function isOverdue(task) {
+  if (!task.due || task.completed) return false;
+  return task.due < today();
+}
+
+function isToday(task) {
+  return task.due === today() && !task.completed;
+}
+
+function isStale(task) {
+  if (task.completed || task.due) return false;
+  return daysSince(task.created) >= 10;
+}
+
+function updateStats() {
+  const active = tasks.filter(t => !t.completed);
+  document.getElementById('stat-total').textContent = active.length;
+  document.getElementById('stat-today').textContent = active.filter(isToday).length;
+  document.getElementById('stat-overdue').textContent = active.filter(isOverdue).length;
+  document.getElementById('stat-stale').textContent = active.filter(isStale).length;
+}
+
+function filteredTasks() {
+  if (activeFilter === 'all') return tasks.filter(t => !t.completed);
+  if (activeFilter === 'done') return tasks.filter(t => t.completed);
+  if (activeFilter === 'today') return tasks.filter(isToday);
+  if (activeFilter === 'overdue') return tasks.filter(isOverdue);
+  if (activeFilter === 'stale') return tasks.filter(isStale);
+  if (activeFilter === 'p1') return tasks.filter(t => t.priority === 'p1' && !t.completed);
+  if (activeFilter === 'p2') return tasks.filter(t => t.priority === 'p2' && !t.completed);
+  return [];
+}
+
+function priorityLabel(p) {
+  if (p === 'p1') return '<span class="badge badge-p1">P1 critical</span>';
+  if (p === 'p2') return '<span class="badge badge-p2">P2 high</span>';
+  if (p === 'p3') return '<span class="badge badge-p3">P3 medium</span>';
+  return '';
+}
+
+function dueLabel(task) {
+  if (!task.due) return '';
+  if (isOverdue(task)) return `<span class="due-text overdue">Overdue &middot; ${task.due}</span>`;
+  if (isToday(task)) return `<span class="due-text" style="color:var(--color-text-danger)">Due today</span>`;
+  return `<span class="due-text">${task.due}</span>`;
+}
+
+function render() {
+  updateStats();
+  const list = document.getElementById('task-list');
+  const ft = filteredTasks();
+  if (!ft.length) {
+    list.innerHTML = '<div class="empty">No tasks here.</div>';
+    return;
+  }
+  const sorted = [...ft].sort((a,b) => {
+    const po = {p1:0,p2:1,p3:2,none:3};
+    if ((po[a.priority]||3) !== (po[b.priority]||3)) return (po[a.priority]||3) - (po[b.priority]||3);
+    if (a.due && b.due) return a.due.localeCompare(b.due);
+    if (a.due) return -1;
+    if (b.due) return 1;
+    return 0;
+  });
+  list.innerHTML = sorted.map(t => {
+    const staleFlag = isStale(t) ? '<span class="badge badge-stale">Stale 10d+</span>' : '';
+    const overdueFlag = isOverdue(t) ? '<span class="badge badge-overdue">Overdue</span>' : '';
+    return `<div class="task-card${t.completed?' completed':''}${isStale(t)?' stale':''}${isOverdue(t)?' overdue':''}">
+      <div class="task-check${t.completed?' done':''}" onclick="toggleDone('${t.id}')">
+        <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="var(--color-text-success)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="task-body">
+        <div class="task-title${t.completed?' done':''}">${t.title}</div>
+        ${t.notes ? `<div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:4px">${t.notes}</div>` : ''}
+        <div class="task-meta">${priorityLabel(t.priority)}${dueLabel(t)}${staleFlag}${overdueFlag}</div>
+      </div>
+      <div class="task-actions">
+        <button class="icon-btn" onclick="deleteTask('${t.id}')" title="Delete">&#10005;</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleForm() {
+  const f = document.getElementById('add-form');
+  f.style.display = f.style.display === 'none' ? 'block' : 'none';
+  if (f.style.display === 'block') document.getElementById('new-title').focus();
+}
+
+function addTask() {
+  const title = document.getElementById('new-title').value.trim();
+  if (!title) return;
+  tasks.push({
+    id: Date.now().toString(),
+    title,
+    due: document.getElementById('new-due').value || null,
+    priority: document.getElementById('new-priority').value,
+    notes: document.getElementById('new-notes').value.trim() || null,
+    completed: false,
+    created: today()
+  });
+  document.getElementById('new-title').value = '';
+  document.getElementById('new-due').value = '';
+  document.getElementById('new-priority').value = 'none';
+  document.getElementById('new-notes').value = '';
+  document.getElementById('add-form').style.display = 'none';
+  saveTasks();
+  render();
+}
+
+function toggleDone(id) {
+  const t = tasks.find(t => t.id === id);
+  if (t) { t.completed = !t.completed; saveTasks(); render(); }
+}
+
+function deleteTask(id) {
+  tasks = tasks.filter(t => t.id !== id);
+  saveTasks();
+  render();
+}
+
+function setFilter(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+async function runAI() {
+  const active = tasks.filter(t => !t.completed);
+  if (!active.length) {
+    document.getElementById('ai-content').innerHTML = 'Add some tasks first to get recommendations.';
+    return;
+  }
+  document.getElementById('ai-content').innerHTML = '<div class="ai-loading">Analyzing your tasks <div class="dots"><span></span><span></span><span></span></div></div>';
+  const taskSummary = active.map(t => {
+    const age = daysSince(t.created);
+    return `- "${t.title}" | Priority: ${t.priority} | Due: ${t.due || 'none'} | Age: ${age} days${t.notes ? ' | Notes: '+t.notes : ''}${isOverdue(t) ? ' | OVERDUE' : ''}${isStale(t) ? ' | STALE (no due date, 10+ days old)' : ''}`;
+  }).join('\n');
+  const todayStr = today();
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{
+          role: 'user',
+          content: `You are a task management assistant. Today is ${todayStr}. Analyze these tasks and give brief, direct, actionable recommendations. Focus on: (1) what to tackle first today, (2) any overdue items needing immediate attention, (3) stale tasks that should get a due date or be dropped, (4) any patterns or priorities to be aware of. Be concise, specific, and direct — no filler. 3-5 bullet points max.\n\nTasks:\n${taskSummary}`
+        }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.find(c => c.type === 'text')?.text || 'No recommendations available.';
+    document.getElementById('ai-content').innerHTML = text.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/^- /gm,'• ');
+  } catch(e) {
+    document.getElementById('ai-content').innerHTML = 'Could not connect to AI. Check your connection and try again.';
+  }
+}
+
+async function sendDigest() {
+  const active = tasks.filter(t => !t.completed);
+  const dueToday = active.filter(isToday);
+  const overdue = active.filter(isOverdue);
+  const stale = active.filter(isStale);
+  const p1 = active.filter(t => t.priority === 'p1');
+  const body = `Daily Task Digest — ${today()}
+
+SUMMARY
+Active tasks: ${active.length}
+Due today: ${dueToday.length}
+Overdue: ${overdue.length}
+Stale (10d+ no due date): ${stale.length}
+
+${dueToday.length ? 'DUE TODAY\n' + dueToday.map(t => `• ${t.title}${t.notes ? ' — '+t.notes : ''}`).join('\n') + '\n\n' : ''}${overdue.length ? 'OVERDUE\n' + overdue.map(t => `• ${t.title} (was due ${t.due})`).join('\n') + '\n\n' : ''}${p1.length ? 'P1 CRITICAL\n' + p1.map(t => `• ${t.title}${t.due ? ' — due '+t.due : ''}`).join('\n') + '\n\n' : ''}${stale.length ? 'STALE — NEEDS ATTENTION\n' + stale.map(t => `• ${t.title} (${daysSince(t.created)} days old, no due date)`).join('\n') : ''}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{role:'user', content: `Send an email via Microsoft Outlook to my inbox with subject "Daily Task Digest — ${today()}" and this body:\n\n${body}\n\nUse the microsoft365 MCP tool to send this email.`}],
+        mcp_servers: [{"type":"url","url":"https://microsoft365.mcp.claude.com/mcp","name":"microsoft365"}]
+      })
+    });
+    const data = await res.json();
+    const status = document.getElementById('digest-status');
+    status.style.display = 'block';
+    setTimeout(() => status.style.display = 'none', 4000);
+  } catch(e) {
+    alert('Could not send digest. Check your Microsoft 365 connection.');
+  }
+}
+
+document.getElementById('new-title').addEventListener('keydown', e => { if (e.key === 'Enter') addTask(); });
+loadTasks();
+</script>
